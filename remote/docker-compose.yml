@@ -1,0 +1,42 @@
+services:
+  vocalremover-colab:
+    build: .
+    container_name: vocalremover-colab
+    restart: unless-stopped
+    mem_limit: 1400m
+    ports:
+      - "127.0.0.1:8791:8791"
+    volumes:
+      - ./data:/data
+      - ./config.json:/app/config.json:ro
+    networks:
+      - default
+      - proxy
+    environment:
+      VR_ADMIN_TOKEN: ${VR_ADMIN_TOKEN:?set in .env}
+      VR_WORKER_TOKEN: ${VR_WORKER_TOKEN:?set in .env}
+      # Основной бэкенд: mvsep (лёгкий API-воркер, без GPU) | colab (старый fallback).
+      VR_BACKEND: "${VR_BACKEND:-mvsep}"
+      VR_MVSEP_TOKEN: ${VR_MVSEP_TOKEN:-}
+      VR_MVSEP_API_URL: "${VR_MVSEP_API_URL:-https://mvsep.com/api}"
+      # Веб-API: если VR_WEB_TOKEN пуст, токен читается из /data/web_token.
+      VR_WEB_TOKEN: ${VR_WEB_TOKEN:-}
+      # Telegram Mini App auth (если пусто — читается из /data/telegram_* файлов).
+      VR_TELEGRAM_BOT_TOKEN: ${VR_TELEGRAM_BOT_TOKEN:-}
+      VR_TELEGRAM_ALLOWED_USERS: ${VR_TELEGRAM_ALLOWED_USERS:-}
+      VR_ALLOWED_ORIGINS: "${VR_ALLOWED_ORIGINS:-*}"
+      VR_WORKER_IDLE_TIMEOUT: "${VR_WORKER_IDLE_TIMEOUT:-90}"
+      VR_DATA_DIR: /data
+      VR_PORT: "8791"
+      VR_LOG_LEVEL: "${VR_LOG_LEVEL:-INFO}"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  proxy:
+    external: true
+    # Externally managed network shared with your reverse proxy (e.g. Caddy).
+    name: proxy

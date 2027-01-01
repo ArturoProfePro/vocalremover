@@ -12,3 +12,16 @@ output_*/
 
 # Virtual environments
 .venv
+
+# Секреты и локальные конфиги
+.env
+vocalremover.toml
+.vercel
+
+# Tools and local files
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.log
+.DS_Store

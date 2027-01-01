@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f14">
+  <title>Минусовка — вырезать вокал из трека</title>
+  <meta name="description" content="Загрузите трек или вставьте ссылку — получите инструментал (минус) и вокал. Обработка на GPU в облаке MVSEP.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0f14'/%3E%3Cg fill='%235eead4'%3E%3Crect x='14' y='26' width='5' height='12' rx='2.5'/%3E%3Crect x='23' y='18' width='5' height='28' rx='2.5'/%3E%3Crect x='32' y='10' width='5' height='44' rx='2.5'/%3E%3Crect x='41' y='20' width='5' height='24' rx='2.5'/%3E%3Crect x='50' y='27' width='5' height='10' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div>
+        <div class="brand-name">Минусовка</div>
+        <div class="brand-sub">вокал — отдельно, инструментал — в MP3</div>
+      </div>
+    </div>
+    <button id="openSettings" class="conn-pill" type="button" title="Настройки подключения">
+      <span id="connDot" class="dot"></span>
+      <span id="connText">Подключение…</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.02a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.02a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>
+    </button>
+  </header>
+
+  <main class="layout">
+    <section class="card form-card" aria-label="Параметры обработки">
+      <div class="card-head">
+        <span class="step-badge">01</span>
+        <div>
+          <h1>Что убираем?</h1>
+          <p class="hint">Файл или ссылка на YouTube — остальное сделает GPU в облаке MVSEP.</p>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Источник аудио">
+        <button class="tab active" type="button" role="tab" aria-selected="true" data-source="file" id="tabFile">Аудиофайл</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-source="url" id="tabUrl">Ссылка YouTube</button>
+      </div>
+
+      <div id="sourceFile" class="source-panel">
+        <label id="dropzone" class="dropzone" for="fileInput">
+          <input id="fileInput" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg,.opus,.aac,.aiff,.webm" hidden>
+          <span class="drop-icon" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          </span>
+          <span class="drop-title">Перетащите аудио сюда или <u>выберите файл</u></span>
+          <span class="drop-sub">MP3, WAV, FLAC, M4A, OGG · до 300 МБ</span>
+          <span id="fileChosen" class="file-chosen" hidden></span>
+        </label>
+      </div>
+
+      <div id="sourceUrl" class="source-panel" hidden>
+        <label class="field-label" for="urlInput">Ссылка на видео</label>
+        <div class="input-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L12.83 19"/></svg>
+          <input id="urlInput" type="url" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off" spellcheck="false">
+        </div>
+        <p class="hint small">Аудио скачает воркер на сервере. Если YouTube попросит подтверждение — надёжнее скачать файл и загрузить его вкладкой «Аудиофайл».</p>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="card-head compact">
+        <span class="step-badge">02</span>
+        <div>
+          <h2>Модель и качество</h2>
+          <p class="hint">Профиль определяет нейросеть разделения.</p>
+        </div>
+      </div>
+
+      <div class="profiles" id="profiles" role="radiogroup" aria-label="Профиль модели">
+        <button class="profile active" type="button" role="radio" aria-checked="true" data-profile="fast">
+          <span class="profile-emoji">⚡</span>
+          <span class="profile-name">Быстро</span>
+          <span class="profile-desc">~200 МБ · BS-RoFormer Instrumental Resurrection</span>
+        </button>
+        <button class="profile" type="button" role="radio" aria-checked="false" data-profile="balanced">
+          <span class="profile-emoji">⚖️</span>
+          <span class="profile-name">Баланс</span>
+          <span class="profile-desc">~640 МБ · BS-RoFormer Vocals by Gabox</span>
+        </button>
+        <button class="profile" type="button" role="radio" aria-checked="false" data-profile="quality">
+          <span class="profile-emoji">💎</span>
+          <span class="profile-name">Качество</span>
+          <span class="profile-desc">~910 МБ · MelBand RoFormer Instrumental</span>
+        </button>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control">
+          <div class="control-head">
+            <label for="bleed">Остаток вокала</label>
+            <output id="bleedOut" for="bleed">0%</output>
+          </div>
+          <input id="bleed" type="range" min="0" max="100" step="5" value="0">
+          <div class="range-scale"><span>чистый минус</span><span>оригинал</span></div>
+        </div>
+        <div class="control">
+          <div class="control-head">
+            <label for="gain">Громкость минуса</label>
+            <output id="gainOut" for="gain">0 dB</output>
+          </div>
+          <input id="gain" type="range" min="-12" max="12" step="1" value="0">
+          <div class="range-scale"><span>−12 dB</span><span>+12 dB</span></div>
+        </div>
+      </div>
+
+      <div class="row-fields">
+        <label class="field">
+          <span class="field-label">Битрейт MP3</span>
+          <select id="bitrate">
+            <option value="128k">128 kbps</option>
+            <option value="192k">192 kbps</option>
+            <option value="256k">256 kbps</option>
+            <option value="320k" selected>320 kbps</option>
+          </select>
+        </label>
+        <div class="switch-field static-feature">
+          <span>
+            <span class="field-label">Минус + вокал</span>
+            <span class="hint small">После обработки доступны оба трека: инструментал (MP3) и вокал (MP3/FLAC)</span>
+          </span>
+          <span class="feature-badge">2 трека</span>
+        </div>
+      </div>
+
+      <details class="advanced">
+        <summary>Дополнительно</summary>
+        <label class="field">
+          <span class="field-label">Своя модель (необязательно)</span>
+          <input id="customModel" type="text" placeholder="оставьте пустым — модель выбирается профилем" autocomplete="off" spellcheck="false">
+          <span class="hint small">В режиме MVSEP модель определяется выбранным профилем (Быстро / Баланс / Качество).</span>
+        </label>
+      </details>
+
+      <div class="actions">
+        <button id="submitBtn" class="primary-btn" type="button">
+          <span id="submitLabel">Сделать минус</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg>
+        </button>
+        <button id="resetFormBtn" class="ghost-btn" type="button">Сбросить</button>
+      </div>
+      <p id="formError" class="form-error" role="alert" hidden></p>
+      <p class="privacy-note">Обработка идёт через облачный сервис MVSEP (GPU). На сервис отправляется только трек; результаты удаляются из MVSEP после получения. Бесплатный лимит — 50 разделений в день.</p>
+    </section>
+
+    <aside class="side">
+      <section id="statusCard" class="card status-card" aria-live="polite">
+        <div class="card-head compact">
+          <span class="step-badge">03</span>
+          <div>
+            <h2 id="statusTitle">Готово к работе</h2>
+            <p id="statusSubtitle" class="hint">Выберите файл или вставьте ссылку и нажмите «Сделать минус».</p>
+          </div>
+        </div>
+
+        <div id="progressWrap" class="progress-wrap" hidden>
+          <div class="progress-text">
+            <span id="progressStage">Подготовка…</span>
+            <span id="progressPercent">0%</span>
+          </div>
+          <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+          <p id="progressDetail" class="hint small"></p>
+          <button id="cancelBtn" class="ghost-btn danger-btn" type="button">Отменить задачу</button>
+        </div>
+
+        <div id="resultWrap" class="result-wrap" hidden>
+          <div class="result-stats" id="resultStats"></div>
+          <div class="stem-tabs" role="tablist" aria-label="Дорожки результата">
+            <button id="stemOriginalBtn" class="stem-tab" type="button" role="tab" aria-selected="false" data-stem="original" hidden>Оригинал</button>
+            <button id="stemMinusBtn" class="stem-tab active" type="button" role="tab" aria-selected="true" data-stem="minus">Минус</button>
+            <button id="stemVocalsBtn" class="stem-tab" type="button" role="tab" aria-selected="false" data-stem="vocals">Вокал</button>
+          </div>
+          <p id="playerHint" class="hint small">Минус (инструментал без вокала)</p>
+          <audio id="audioPlayer" controls preload="metadata"></audio>
+          <div class="result-actions">
+            <button id="downloadMinusBtn" class="primary-btn small-btn" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
+              <span id="downloadMinusLabel">Скачать минус MP3</span>
+            </button>
+            <button id="downloadVocalsBtn" class="ghost-btn" type="button">Скачать вокал MP3</button>
+            <button id="downloadVocalsFlacBtn" class="ghost-btn" type="button">Вокал FLAC</button>
+            <button id="newJobBtn" class="ghost-btn" type="button">Новый трек</button>
+          </div>
+        </div>
+
+        <div id="errorWrap" class="error-wrap" hidden>
+          <div id="errorTitle" class="error-title">Обработка не удалась</div>
+          <div id="errorText" class="error-text"></div>
+          <button id="retryBtn" class="ghost-btn" type="button">Вернуться к форме</button>
+        </div>
+
+        <div id="idleInfo" class="idle-info">
+          <div class="info-row"><span class="info-k">Модель</span><span class="info-v" id="infoProfile">⚡ Быстро</span></div>
+          <div class="info-row"><span class="info-k">Формат</span><span class="info-v">MP3, до 320 kbps</span></div>
+          <div class="info-row"><span class="info-k">Движок</span><span class="info-v">MVSEP · BS Roformer</span></div>
+          <div class="info-row"><span class="info-k">GPU</span><span class="info-v">MVSEP Cloud</span></div>
+        </div>
+      </section>
+
+      <section class="card tip-card">
+        <h3>Подсказки</h3>
+        <ul>
+          <li><b>Остаток вокала</b> — сколько изолированного вокала вернуть в минус. 0% — чистый инструментал, 10–20% — «как в караоке» с лёгким присутствием голоса.</li>
+          <li><b>Громкость</b> применяется к готовому минусу, не меняя качество разделения.</li>
+          <li>Обработка идёт через очередь MVSEP: обычно занимает от нескольких секунд до пары минут.</li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+
+  <div id="settingsModal" class="modal" hidden>
+    <div class="modal-backdrop" data-close-settings></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="settingsTitle">Подключение к серверу</h2>
+          <p class="hint small">Адрес и токен хранятся только в этом браузере (localStorage).</p>
+        </div>
+        <button class="icon-close" type="button" data-close-settings aria-label="Закрыть">✕</button>
+      </div>
+      <label class="field">
+        <span class="field-label">Адрес API</span>
+        <input id="apiUrlInput" type="url" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="field">
+        <span class="field-label">Токен доступа</span>
+        <div class="token-wrap">
+          <input id="apiTokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="X-Web-Token">
+          <button id="toggleTokenBtn" class="mini-btn" type="button">Показать</button>
+        </div>
+      </label>
+      <p id="telegramHint" class="hint small" hidden>Вы открыли приложение в Telegram — вход выполнен автоматически, токен вводить не нужно.</p>
+      <p id="settingsHint" class="hint small">Токен лежит на сервере: <code>data/web_token</code>.</p>
+      <div class="modal-actions">
+        <button id="testConnBtn" class="ghost-btn" type="button">Проверить связь</button>
+        <button id="saveSettingsBtn" class="primary-btn small-btn" type="button">Сохранить</button>
+      </div>
+      <p id="settingsStatus" class="settings-status" hidden></p>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>Минусовка · фронтенд на Vercel · бэкенд на VPS + GPU MVSEP</span>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

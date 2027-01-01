@@ -1,0 +1,16 @@
+{
+  "storage_state": "/data/google_storage.json",
+  "gpu_type": "T4",
+  "headless": true,
+  "poll_interval": 5.0,
+  "disconnect_grace_seconds": 15.0,
+  "idle_disconnect_seconds": 150.0,
+  "max_runtime_seconds": 1800.0,
+  "launch_timeout_seconds": 360.0,
+  "notebook_url": "",
+  "screenshots_dir": "/data/logs",
+  "worker_script": "/app/colab_worker.py",
+  "colab_url": "https://colab.research.google.com/notebooks/empty.ipynb?hl=en",
+  "locale": "en-US",
+  "timezone": "UTC"
+}

@@ -1,8 +1,10 @@
-"""vocalremover — YouTube-ссылка -> минус (instrumental) в MP3.
+"""vocalremover — YouTube/локальное аудио -> минус (instrumental) + Telegram-бот.
 
-Использует yt-dlp для скачивания и bs-roformer (bs-roformer-infer) для разделения.
+Использует yt-dlp для скачивания, audio-separator (RoFormer/MelBand и др.)
+для разделения и ffmpeg для микширования/кодирования.
 """
 
 from .main import main
 
-__all__ = ["main"]
+__version__ = "0.2.0"
+__all__ = ["main", "__version__"]

@@ -1,0 +1,64 @@
+# Пример конфигурации vocalremover.
+# Скопируйте в ./vocalremover.toml или ~/.config/vocalremover/config.toml.
+# CLI-аргументы имеют приоритет над этим файлом.
+
+# Профиль качества: fast | balanced (по умолчанию) | quality
+# balanced — BS-RoFormer Vocals by Gabox (лучший instrumental SDR, ~640 МБ)
+profile = "balanced"
+
+# Можно переопределить модели вручную (файл(ы) audio-separator или старые slug'и).
+# Пустой список = брать модели из профиля.
+# model = ["mel_band_roformer_instrumental_becruily.ckpt"]
+# ensemble_preset = "instrumental_clean"  # см. `vocalremover --list-presets`
+# ensemble_algorithm = "avg_wave"
+
+device = "auto"        # auto | cpu | cuda | cuda:N
+precision = "fp32"     # fp32 | autocast | fp16 (на GTX 16xx fp32 обычно быстрее)
+torch_compile = false
+
+# Тонкая настройка инференса RoFormer/MDXC
+# overlap = 4            # число перекрывающихся окон (None = из конфига модели)
+# segment_size = 256     # переопределить размер сегмента (обычно не нужно)
+# batch_size = 1
+pitch_shift = 0          # полутона, -12..12
+# chunk_duration = 240    # резать длинные треки на куски, сек (экономия VRAM)
+
+normalization = 1.0     # 1.0 = не менять относительные уровни стемов
+amplification = 0.0
+invert_spect = false
+
+# Постобработка результата
+vocal_bleed = 0.0      # % вокала, который вернуть в минус (0 = чистый минус, 100 = оригинал)
+gain_db = 0.0          # громкость минуса в дБ (-40..+24)
+format = "mp3"         # mp3 | flac | wav | m4a | ogg
+bitrate = "320k"       # для mp3/m4a/ogg
+keep_work = false
+keep_vocals = false    # сохранить отдельный вокал wav
+output_dir = "./output"
+model_file_dir = "~/.cache/vocalremover/models"
+
+[bot]
+# Токен от @BotFather. Лучше задавать через переменную окружения TELEGRAM_BOT_TOKEN.
+token = ""
+# Пустой список = бот доступен всем, кто знает username.
+# Свой chat id можно узнать командой /id в боте.
+allowed_users = []
+# Кому слать алерты об ошибках (chat/user id); пусто = allowed_users.
+admin_users = []
+# URL Telegram Mini App (фронтенд на Vercel). Пусто = кнопка /app отключена.
+webapp_url = ""
+state_dir = "~/.local/state/vocalremover"
+jobs_dir = "~/.cache/vocalremover/bot_jobs"
+job_ttl_hours = 12
+max_upload_mb = 19
+
+# Удалённая очередь на VPS (по умолчанию MVSEP-воркер, опционально Colab fallback).
+# backend = "local" — разделение на этом ПК (как раньше),
+# backend = "colab" — задача уходит в очередь на VPS (MVSEP API / Colab GPU).
+[remote]
+backend = "local"       # local | colab
+server_url = "http://127.0.0.1:8791"   # SSH-туннель к очереди на VPS
+admin_token = ""
+worker_token = ""
+job_timeout = 1800      # секунд ждать результат из Colab
+poll_interval = 2.0
